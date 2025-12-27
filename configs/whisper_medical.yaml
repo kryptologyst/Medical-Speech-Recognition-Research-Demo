@@ -1,0 +1,60 @@
+# Whisper Medical Configuration
+model:
+  name: "whisper-large"
+  type: "whisper"
+  medical_vocab: true
+  speaker_diarization: true
+  device: "auto"  # auto, cuda, mps, cpu
+
+data:
+  sample_rate: 16000
+  max_duration: 30.0
+  normalize: true
+  remove_silence: true
+  noise_reduction: true
+  augmentation:
+    enabled: true
+    noise_level: 0.01
+    time_shift_ratio: 0.1
+    pitch_shift_steps: 2.0
+    speed_factor: 1.1
+
+training:
+  batch_size: 1  # Whisper doesn't support batch training
+  learning_rate: 1e-5
+  epochs: 10
+  warmup_steps: 100
+  weight_decay: 0.01
+  gradient_accumulation_steps: 4
+  max_grad_norm: 1.0
+
+evaluation:
+  metrics:
+    - "wer"
+    - "cer"
+    - "medical_term_accuracy"
+    - "speaker_diarization"
+    - "confidence_calibration"
+  test_split: 0.2
+  validation_split: 0.1
+
+privacy:
+  deidentification:
+    enabled: true
+    use_presidio: true
+    preserve_medical_terms: true
+  compliance:
+    hipaa_check: true
+    phi_detection: true
+
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  tensorboard: true
+  wandb: false
+
+output:
+  model_dir: "models"
+  results_dir: "results"
+  checkpoint_dir: "checkpoints"
+  assets_dir: "assets"
